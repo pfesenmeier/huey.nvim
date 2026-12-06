@@ -71,8 +71,14 @@ Helpers.get_time_const = function(delay) return (Helpers.is_ci() and 2 or 1) * d
 --- buffer names, `getcwd()` and `jj root` all report the resolved path.
 --- @return string
 Helpers.new_temp_dir = function()
-  local root = vim.fn.tempname()
-  vim.fn.mkdir(root, 'p')
+  -- Under /tmp, not `tempname()`: on macOS that is deep in /var/folders, and
+  -- a server socket under it would pass the 104-byte cap on socket paths.
+  local root = vim.fn.isdirectory('/tmp') == 1
+    and vim.uv.fs_mkdtemp('/tmp/plex-XXXXXX')
+  if not root then
+    root = vim.fn.tempname()
+    vim.fn.mkdir(root, 'p')
+  end
   return vim.uv.fs_realpath(root)
 end
 
