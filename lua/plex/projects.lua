@@ -1096,7 +1096,8 @@ H.home_folders = function(home)
         local sub = rel == '' and name or (rel .. '/' .. name)
         local path = vim.fs.joinpath(home, sub)
         items[#items + 1] = { text = '~/' .. sub, path = path }
-        local repo = vim.uv.fs_stat(path .. '/.git') or vim.uv.fs_stat(path .. '/.jj')
+        local repo = vim.uv.fs_stat(path .. '/.git')
+          or vim.uv.fs_stat(path .. '/.jj')
         if depth < H.home_depth and not repo then walk(sub, depth + 1) end
       end
     end
