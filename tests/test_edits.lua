@@ -86,7 +86,7 @@ T['projects()']['removes deleted projects, but not the current one'] = function(
     'c'
   )
   eq(p.remove, { 'a' })
-  eq(p.changes, { { 'DELETE', 'a' } })
+  eq(p.changes, { { 'Remove project', 'a' } })
   eq(p.warnings, { "can't remove the current project; kept c" })
 end
 
@@ -116,7 +116,7 @@ T['workspaces()']['creates new lines and removes deleted ones'] = function()
   eq(p.remove, { 'old' })
   eq(p.create, { 'new' })
   eq(p.start, {})
-  eq(p.changes, { { 'DELETE', 'old' }, { 'CREATE', 'new' } })
+  eq(p.changes, { { 'Delete workspace', 'old' }, { 'Create workspace', 'new' } })
 end
 
 T['workspaces()']['a renamed line removes the old and creates the new'] = function()
@@ -139,9 +139,9 @@ T['workspaces()']['name/prompt starts an agent, creating the workspace if new'] 
   eq(p.create, { 'login' })
   eq(p.start, { { 'feature', 'fix it' }, { 'login', 'a/b /c' } })
   eq(p.changes, {
-    { 'CREATE', 'login' },
-    { 'AGENT ', 'feature: fix it' },
-    { 'AGENT ', 'login: a/b /c' },
+    { 'Create workspace', 'login' },
+    { 'Start agent', 'fix it  (in feature)' },
+    { 'Start agent', 'a/b /c  (in login)' },
   })
 end
 
@@ -184,7 +184,7 @@ T['agents()']['stops deleted agents and starts new lines in one workspace'] = fu
   local p = edits.agents(lines, removed, { single = true })
   eq(p.remove, { rows[1].item })
   eq(p.start, { 'fix it' })
-  eq(p.changes, { { 'DELETE', 'one' }, { 'CREATE', 'fix it' } })
+  eq(p.changes, { { 'Stop agent', 'one' }, { 'Start agent', 'fix it' } })
   eq(p.warnings, {})
 end
 
@@ -197,7 +197,7 @@ T['agents()']['over several workspaces, names where and starts none'] = function
   )
   local p = edits.agents(lines, removed, { single = false })
   eq(p.start, {})
-  eq(p.changes, { { 'DELETE', 'one  (beta)' } })
+  eq(p.changes, { { 'Stop agent', 'one  (in beta)' } })
   eq(
     p.warnings,
     { 'agents start in one workspace, open its agents with l; ignored new' }
