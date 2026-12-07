@@ -3,6 +3,10 @@
 Run coding agents side by side, each in its own workspace (a jj workspace
 or git worktree), and see what all of them are doing from one Neovim.
 
+> [!WARNING]
+> Under active development: expect breaking changes. A stable version will
+> be published sometime after the Neovim 0.13 release.
+
 > [!IMPORTANT]
 > Needs Neovim 0.12 or later. Not supported on Windows. Agent states from
 > Claude Code need Claude Code 2.1.326 or later.
