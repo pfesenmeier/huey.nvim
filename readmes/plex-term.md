@@ -26,6 +26,12 @@ page for installation, dependencies and common design principles.
   a task runner that owns a terminal report for it with
   `PlexTerm.report_buf()`.
 
+![Two agents started in the background: their tabline icons move from working to done and blocked, with a notification for each](media/term.gif)
+
+The tabline here is [mini.tabline](https://github.com/nvim-mini/mini.tabline)
+set up as in [Setup](#setup), and notifications show with
+[mini.notify](https://github.com/nvim-mini/mini.notify).
+
 ## Protocol
 
 ```

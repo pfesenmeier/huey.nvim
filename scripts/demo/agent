@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Stand-in agent for the README recordings: prints a chat-like transcript
+# and reports its state through OSC 7501, as Claude Code does.
+prompt="${!#}"
+b64() { printf '%s' "$1" | base64 -w0; }
+osc() { printf '\e]7501;%s\e\\' "$1"; }
+say() { printf '%b\n' "$1"; }
+dim='\e[2m'; rst='\e[0m'; acc='\e[38;5;173m'; grn='\e[32m'; bld='\e[1m'
+clear
+printf '\e]0;%s\a' "$prompt"
+say "${acc}✻${rst} ${bld}Agent${rst} ${dim}(demo)${rst}\n"
+say "${dim}>${rst} $prompt\n"
+title="${prompt^}"
+case "$prompt" in
+  *bug*|*fix*) mode=permission ;;
+  *docs*|*readme*) mode=done ;;
+  *test*) mode=question ;;
+  *) mode=work ;;
+esac
+osc "state=working:app=demo:title=$(b64 "$title"):progress=5"
+sleep "${AGENT_DELAY:-1.2}"
+say "${acc}●${rst} Reading the code"
+say "  ${dim}⎿ src/auth/session.ts, src/routes/login.ts${rst}"
+for p in 20 40 60; do
+  sleep "${AGENT_DELAY:-1.2}"
+  osc "state=working:app=demo:title=$(b64 "$title"):progress=$p"
+done
+say "${acc}●${rst} Editing src/auth/session.ts"
+say "  ${grn}+ if (!token || isExpired(token)) return redirectToLogin(req)${rst}"
+sleep "${AGENT_DELAY:-1.2}"
+case $mode in
+  permission)
+    say "\n${bld}Run this command?${rst}\n  npm test -- auth\n  ${acc}❯ 1. Yes${rst}\n    2. No"
+    osc "state=blocked:kind=permission:app=demo:title=$(b64 "$title"):msg=$(b64 'Run npm test -- auth?')" ;;
+  question)
+    say "\n${bld}Which test runner should I use?${rst}\n  ${acc}❯ 1. vitest${rst}\n    2. jest"
+    osc "state=blocked:kind=question:app=demo:title=$(b64 "$title"):msg=$(b64 'Which test runner should I use?')" ;;
+  done)
+    say "\n${acc}●${rst} Done. Updated README.md and docs/setup.md."
+    osc "state=done:app=demo:title=$(b64 "$title")" ;;
+  work)
+    osc "state=working:app=demo:title=$(b64 "$title"):progress=75" ;;
+esac
+exec sleep infinity

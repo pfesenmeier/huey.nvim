@@ -37,6 +37,13 @@ page for installation, dependencies and common design principles.
 - Re-reads every server once a second while open. `statusline()` gives an
   agent count for your statusline.
 
+![Projects, then a project's workspaces, then the agents in one, then every agent with <Tab>, and <CR> to an agent's terminal](media/explorer.gif)
+
+Add `name/prompt` to the workspaces pane and press `=`: plex creates the
+workspace and starts an agent there.
+
+![Creating a workspace with an agent from the workspaces pane](media/create.gif)
+
 ## Mappings
 
 | Pane | Key | Action |
