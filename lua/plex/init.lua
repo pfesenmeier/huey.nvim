@@ -18,8 +18,9 @@
 --- when it reports it through the agent status protocol, OSC 7501
 --- (|PlexTerm-protocol|).
 ---
---- Not supported on Windows. Agent status travels as OSC 7501 through the
---- terminal, and ConPTY, which nvim's terminal runs on there, drops it.
+--- Supported on Windows only through WSL. Agent status travels as OSC 7501
+--- through the terminal, and ConPTY, which nvim's terminal runs on natively
+--- there, drops it.
 ---
 --- Table of contents:
 ---@toc

@@ -56,7 +56,8 @@
 ---
 --- # Limitations ~
 ---
---- - Not supported on Windows, where agent statuses can't reach nvim.
+--- - Supported on Windows only through WSL: natively, agent statuses can't
+---   reach nvim.
 ---@tag PlexAgents
 
 local rpc = require('plex.internal.rpc')

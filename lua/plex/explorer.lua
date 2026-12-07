@@ -240,8 +240,9 @@
 ---    |PlexProjects.config|. Every server re-reads it when it changes, so a
 ---    project added in one shows up in all.
 ---
---- Because statuses travel only as OSC 7501, Windows is not supported: ConPTY,
---- which nvim's terminal runs on there, drops the sequence.
+--- Because statuses travel only as OSC 7501, Windows is supported only
+--- through WSL: ConPTY, which nvim's terminal runs on natively there, drops
+--- the sequence.
 ---@tag PlexExplorer-architecture
 
 local projects = require('plex.projects')
