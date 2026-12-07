@@ -240,8 +240,9 @@
 ---    |PlexProjects.config|. Every server re-reads it when it changes, so a
 ---    project added in one shows up in all.
 ---
---- Because statuses travel only as OSC 7501, Windows is not supported: ConPTY,
---- which nvim's terminal runs on there, drops the sequence.
+--- Because statuses travel only as OSC 7501, Windows is supported only
+--- through WSL: ConPTY, which nvim's terminal runs on natively there, drops
+--- the sequence.
 ---@tag PlexExplorer-architecture
 
 local projects = require('plex.projects')
@@ -809,8 +810,8 @@ H.mark_projects = function()
 end
 
 --- What one pane's edits would do: `changes` lists them for the prompt, one
---- `{ action, name }` per line the way 'mini.files' lists them, and `apply`
---- carries them out. `what` names the pane, e.g. `workspaces of beta`.
+--- `{ action, target }` per line, e.g. `{ 'Create workspace', 'feature' }`,
+--- and `apply` carries them out. `what` names the pane, e.g. `workspaces of beta`.
 --- @alias plex.Plan { what: string, changes: string[][], apply: fun() }
 
 --- Asks to apply every change in `plans`. With one pane changed the prompt is
@@ -822,11 +823,18 @@ end
 H.confirm = function(plans)
   plans = vim.tbl_filter(function(p) return #p.changes > 0 end, plans)
   if #plans == 0 then return true end
+  -- pad the actions to one width, so the targets line up
+  local width = 0
+  for _, p in ipairs(plans) do
+    for _, c in ipairs(p.changes) do
+      width = math.max(width, vim.fn.strdisplaywidth(c[1]))
+    end
+  end
   local sections = vim.tbl_map(function(p)
-    local lines = vim.tbl_map(
-      function(c) return ('  %s │ %s'):format(c[1], c[2]) end,
-      p.changes
-    )
+    local lines = vim.tbl_map(function(c)
+      local pad = (' '):rep(width - vim.fn.strdisplaywidth(c[1]))
+      return ('  %s%s │ %s'):format(c[1], pad, c[2])
+    end, p.changes)
     local body = table.concat(lines, '\n')
     return #plans == 1 and body or (p.what .. '\n' .. body)
   end, plans)

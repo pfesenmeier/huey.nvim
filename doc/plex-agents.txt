@@ -57,7 +57,8 @@ It creates no commands and no mappings.
 
 # Limitations ~
 
-- Not supported on Windows, where agent statuses can't reach nvim.
+- Supported on Windows only through WSL: natively, agent statuses can't
+  reach nvim.
 
 ------------------------------------------------------------------------------
                                                             *PlexAgents.setup()*

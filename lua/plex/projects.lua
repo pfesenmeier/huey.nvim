@@ -104,7 +104,7 @@
 --- <
 --- # Limitations ~
 ---
---- - Not supported on Windows: servers listen on Unix sockets.
+--- - Supported on Windows only through WSL: servers listen on Unix sockets.
 --- - On macOS a socket path is capped at 104 bytes, so long project and
 ---   workspace names can fail to start a server.
 ---@tag PlexProjects

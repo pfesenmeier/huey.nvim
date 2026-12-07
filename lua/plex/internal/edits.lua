@@ -7,9 +7,9 @@
 -- `Edits.diff()` matches a pane's lines to its rows; `Edits.projects()`,
 -- `Edits.workspaces()` and `Edits.agents()` turn that into a plan:
 --   {
---     changes  = { { 'DELETE', 'feature' }, ... }, -- for the prompt
---     warnings = { "can't remove ...", ... },       -- edits that are ignored
---     ...                                           -- what to do, per pane
+--     changes  = { { 'Delete workspace', 'feature' }, ... }, -- for the prompt
+--     warnings = { "can't remove ...", ... },                 -- edits that are ignored
+--     ...                                                     -- what to do, per pane
 --   }
 local Edits = {}
 local H = {}
@@ -92,7 +92,7 @@ Edits.projects = function(lines, removed, ctx)
     )
   end
   return {
-    changes = vim.tbl_map(function(n) return { 'DELETE', n } end, remove),
+    changes = vim.tbl_map(function(n) return { 'Remove project', n } end, remove),
     warnings = warnings,
     remove = remove,
   }
@@ -142,13 +142,13 @@ Edits.workspaces = function(lines, removed, ctx)
 
   local changes = {}
   for _, name in ipairs(remove) do
-    changes[#changes + 1] = { 'DELETE', name }
+    changes[#changes + 1] = { 'Delete workspace', name }
   end
   for _, name in ipairs(create) do
-    changes[#changes + 1] = { 'CREATE', name }
+    changes[#changes + 1] = { 'Create workspace', name }
   end
   for _, s in ipairs(start) do
-    changes[#changes + 1] = { 'AGENT ', ('%s: %s'):format(s[1], s[2]) }
+    changes[#changes + 1] = { 'Start agent', ('%s  (in %s)'):format(s[2], s[1]) }
   end
   return {
     changes = changes,
@@ -180,11 +180,11 @@ Edits.agents = function(lines, removed, ctx)
 
   local changes = {}
   for _, g in ipairs(remove) do
-    local where = ctx.single and '' or ('  (%s)'):format(g.server.label)
-    changes[#changes + 1] = { 'DELETE', g.text .. where }
+    local where = ctx.single and '' or ('  (in %s)'):format(g.server.label)
+    changes[#changes + 1] = { 'Stop agent', g.text .. where }
   end
   for _, prompt in ipairs(start) do
-    changes[#changes + 1] = { 'CREATE', prompt }
+    changes[#changes + 1] = { 'Start agent', prompt }
   end
   return { changes = changes, warnings = warnings, remove = remove, start = start }
 end

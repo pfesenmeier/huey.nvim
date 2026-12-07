@@ -32,8 +32,9 @@ Features:
 
 # Dependencies ~
 
-Needs no other plex module and no other plugin. Not supported on Windows:
-ConPTY, which nvim's terminal runs on there, drops OSC 7501 both ways.
+Needs no other plex module and no other plugin. Supported on Windows only
+through WSL: ConPTY, which nvim's terminal runs on natively there, drops
+OSC 7501 both ways.
 
 # Setup ~
 

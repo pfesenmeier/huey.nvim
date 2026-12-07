@@ -299,7 +299,10 @@ T['projects']['= removes a project from the list, not from disk'] = function()
   eq(stored_names(root), { 'alpha', 'gamma' })
   eq(child.get_lines(), { 'alpha', 'gamma' })
   eq(vim.fn.isdirectory(root .. '/beta'), 1)
-  eq(child.lua_get('_G.prompts[1]'):find('DELETE │ beta', 1, true) ~= nil, true)
+  eq(
+    child.lua_get('_G.prompts[1]'):find('Remove project │ beta', 1, true) ~= nil,
+    true
+  )
 end
 
 T['projects']['a deleted line takes its marks with it'] = function()
@@ -444,7 +447,11 @@ T['workspaces']['= creates a workspace for a new line'] = function()
   local path = root .. '/workspaces/beta/feature'
   eq(vim.fn.filereadable(path .. '/a.txt'), 1)
   eq(child.get_lines(), { 'default', 'feature' })
-  eq(child.lua_get('_G.prompts[1]'):find('CREATE │ feature', 1, true) ~= nil, true)
+  eq(
+    child.lua_get('_G.prompts[1]'):find('Create workspace │ feature', 1, true)
+      ~= nil,
+    true
+  )
 end
 
 T['workspaces']['a new line keeps the first line in view'] = function()
@@ -505,7 +512,10 @@ T['workspaces']['= deletes a workspace whose line was deleted'] = function()
   eq(jj_workspaces(repo), { 'default' })
   eq(vim.fn.isdirectory(path), 0)
   eq(child.get_lines(), { 'default' })
-  eq(child.lua_get('_G.prompts[1]'):find('DELETE │ aaa', 1, true) ~= nil, true)
+  eq(
+    child.lua_get('_G.prompts[1]'):find('Delete workspace │ aaa', 1, true) ~= nil,
+    true
+  )
 end
 
 T['workspaces']['= deletes nothing when declined'] = function()
@@ -524,7 +534,11 @@ T['workspaces']['= creates and deletes in one go'] = function()
   press('jccfeature<Esc>=')
   eq(jj_workspaces(repo), { 'default', 'feature' })
   local prompt = child.lua_get('_G.prompts[1]')
-  eq(prompt:find('DELETE │ aaa\n  CREATE │ feature', 1, true) ~= nil, true)
+  eq(
+    prompt:find('Delete workspace │ aaa\n  Create workspace │ feature', 1, true)
+      ~= nil,
+    true
+  )
 end
 
 T['workspaces']['= rejects a name that is not a folder name'] = function()
@@ -984,7 +998,7 @@ T['agents']['= starts an agent for a new line'] = function()
     true
   )
   eq(
-    child.lua_get('_G.prompts[1]'):find('CREATE │ add tests', 1, true) ~= nil,
+    child.lua_get('_G.prompts[1]'):find('Start agent │ add tests', 1, true) ~= nil,
     true
   )
 end
@@ -1015,7 +1029,8 @@ T['agents']['= stops an agent whose line was deleted'] = function()
   eq(child.lua_get('_G.removed'), { { 'beta', 7 } })
   eq(child.get_lines(), { 'review the diff' })
   eq(
-    child.lua_get('_G.prompts[1]'):find('DELETE │ Fixing the bug', 1, true) ~= nil,
+    child.lua_get('_G.prompts[1]'):find('Stop agent │ Fixing the bug', 1, true)
+      ~= nil,
     true
   )
 end
@@ -1250,7 +1265,7 @@ T['tab']['= stops an agent in its own workspace'] = function()
   eq(
     child
       .lua_get('_G.prompts[1]')
-      :find('DELETE │ needs input  (beta/aaa)', 1, true) ~= nil,
+      :find('Stop agent │ needs input  (in beta/aaa)', 1, true) ~= nil,
     true
   )
 end
@@ -1571,7 +1586,12 @@ T['workspace with agent']['= creates the workspace and starts an agent in it'] =
   eq(vim.fn.filereadable(root .. '/workspaces/beta/feature/a.txt'), 1)
   eq(child.lua_get('_G.added'), { { 'beta/feature', 'fix the bug' } })
   eq(child.get_lines(), { 'default', 'feature' })
-  eq(prompted('CREATE │ feature\n  AGENT  │ feature: fix the bug'), true)
+  eq(
+    prompted(
+      'Create workspace │ feature\n  Start agent      │ fix the bug  (in feature)'
+    ),
+    true
+  )
 end
 
 T['workspace with agent']['= sends a slash command after the first / to the agent'] = function()
@@ -1607,7 +1627,7 @@ T['workspace with agent']['= starts an agent in a workspace that already exists'
   press('odefault/fix it<Esc>=')
   eq(jj_workspaces(repo), { 'default' })
   eq(child.lua_get('_G.added'), { { 'beta', 'fix it' } })
-  eq(prompted('CREATE'), false)
+  eq(prompted('Create workspace'), false)
   eq(child.get_lines(), { 'default' })
 end
 
@@ -1618,8 +1638,8 @@ T['workspace with agent']['= starts an agent from a prompt added to a workspace 
   press('jA/fix it<Esc>=')
   eq(jj_workspaces(repo), { 'aaa', 'default' })
   eq(child.lua_get('_G.added'), { { 'beta/aaa', 'fix it' } })
-  eq(prompted('DELETE'), false)
-  eq(prompted('CREATE'), false)
+  eq(prompted('Delete workspace'), false)
+  eq(prompted('Create workspace'), false)
 end
 
 T['workspace with agent']['= creates a workspace once for several agents'] = function()
@@ -1705,8 +1725,14 @@ T['edits across panes']['= in the project pane applies the edits of every worksp
   eq(child.lua_get('#_G.prompts'), 1)
   local prompt = child.lua_get('_G.prompts[1]')
   eq(vim.startswith(prompt, 'Synchronize?'), true)
-  eq(prompt:find('workspaces of alpha\n  DELETE │ aaa', 1, true) ~= nil, true)
-  eq(prompt:find('workspaces of beta\n  DELETE │ bbb', 1, true) ~= nil, true)
+  eq(
+    prompt:find('workspaces of alpha\n  Delete workspace │ aaa', 1, true) ~= nil,
+    true
+  )
+  eq(
+    prompt:find('workspaces of beta\n  Delete workspace │ bbb', 1, true) ~= nil,
+    true
+  )
 end
 
 T['edits across panes']['= in a workspace pane applies the edits of another'] = function()
