@@ -40,7 +40,8 @@
 ---
 --- # Dependencies ~
 ---
---- Needs Neovim 0.12 or later, for `:connect`. Needs no other plugin.
+--- Needs Neovim 0.12 or later, for `:connect`. Needs no other plugin. Agent
+--- states from Claude Code need Claude Code 2.1.326 or later.
 ---
 --- Between modules:
 --- - |plex.agents| lists the servers of |plex.projects| when it is set up,

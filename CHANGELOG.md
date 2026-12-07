@@ -4,6 +4,8 @@
 
 ### plex.term
 
+- Documents the Claude Code version needed for agent states: 2.1.326 or
+  later.
 - No longer follows OSC 7: a terminal's `cd` doesn't change the window's
   directory with `:lcd`, and `b:osc7_dir` is no longer set. That has nothing
   to do with agent status, was undocumented, and broke on folders whose

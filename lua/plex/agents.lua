@@ -40,6 +40,8 @@
 ---   |PlexProjects.ensure()|.
 --- - |plex.term| in each server, for agent states. Without it only the agents
 ---   |PlexAgents.add()| started are listed, with no state.
+--- - Claude Code 2.1.326 or later, for the states of Claude Code agents.
+---   Earlier versions are listed with no state.
 ---
 --- # Setup ~
 ---
