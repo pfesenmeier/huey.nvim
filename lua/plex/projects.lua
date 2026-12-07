@@ -68,8 +68,11 @@
 ---
 --- - `:PlexProjectAdd [dir]` - add `dir` as a project named after its folder,
 ---   or pick a folder under home (`fd`, up to 4 levels deep, skipping hidden
----   folders, `Library`, `node_modules` and anything gitignored). A name
----   already in use gets its parent folder prefixed (`work-api`).
+---   folders, `Library`, `node_modules`, anything gitignored and the personal
+---   folders at the top of home: `Desktop`, `Documents`, `Downloads`,
+---   `Movies`, `Music`, `Pictures` and `Videos`). A project in one of those
+---   can still be added by path. A name already in use gets its parent
+---   folder prefixed (`work-api`).
 --- - `:PlexProjectConnect <label>` - move the UI to that workspace, starting
 ---   its server if needed.
 --- - `:PlexProjectStop[!] <label>` - stop that workspace's server, or every
@@ -645,7 +648,9 @@ PlexProjects.pick = function()
 end
 
 --- Picks a folder under home and adds it as a project. Hidden folders,
---- Library and anything gitignored are left out.
+--- Library, anything gitignored and the personal folders at the top of home
+--- (`Documents`, `Pictures`, ...) are left out; on macOS reading those asks
+--- for permission. |PlexProjects.add()| takes any folder.
 PlexProjects.pick_add = function()
   local home = vim.uv.os_homedir()
   local choose = function(item)
@@ -694,13 +699,22 @@ H.default_config = vim.deepcopy(PlexProjects.config)
 H.store_cache = {}
 
 -- Folders under home that could be projects, as |PlexProjects.pick_add()|
--- lists them
+-- lists them. The personal folders at the top of home are skipped: projects
+-- rarely live there, and on macOS reading them asks for permission (Photos,
+-- Documents, ...) every time. A leading `/` matches only at the top of home.
 H.fd_cmd = {
   'fd',
   '--type=directory',
   '--max-depth=4',
   '--exclude=Library',
   '--exclude=node_modules',
+  '--exclude=/Desktop',
+  '--exclude=/Documents',
+  '--exclude=/Downloads',
+  '--exclude=/Movies',
+  '--exclude=/Music',
+  '--exclude=/Pictures',
+  '--exclude=/Videos',
 }
 
 -- Lua run inside a server. Each gets its arguments as `...`.

@@ -69,8 +69,11 @@ Set it up early (not lazily) when a start screen lists projects: >lua
 
 - `:PlexProjectAdd [dir]` - add `dir` as a project named after its folder,
   or pick a folder under home (`fd`, up to 4 levels deep, skipping hidden
-  folders, `Library`, `node_modules` and anything gitignored). A name
-  already in use gets its parent folder prefixed (`work-api`).
+  folders, `Library`, `node_modules`, anything gitignored and the personal
+  folders at the top of home: `Desktop`, `Documents`, `Downloads`,
+  `Movies`, `Music`, `Pictures` and `Videos`). A project in one of those
+  can still be added by path. A name already in use gets its parent
+  folder prefixed (`work-api`).
 - `:PlexProjectConnect <label>` - move the UI to that workspace, starting
   its server if needed.
 - `:PlexProjectStop[!] <label>` - stop that workspace's server, or every
@@ -394,7 +397,9 @@ Picks a workspace of any project and moves the UI to it.
                                                        *PlexProjects.pick_add()*
                            `PlexProjects.pick_add`()
 Picks a folder under home and adds it as a project. Hidden folders,
-Library and anything gitignored are left out.
+Library, anything gitignored and the personal folders at the top of home
+(`Documents`, `Pictures`, ...) are left out; on macOS reading those asks
+for permission. |PlexProjects.add()| takes any folder.
 
 ------------------------------------------------------------------------------
                                                   *PlexProjects.starter_items()*

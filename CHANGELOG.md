@@ -33,6 +33,10 @@
 
 ### plex.projects
 
+- `:PlexProjectAdd` with no folder no longer lists `Desktop`, `Documents`,
+  `Downloads`, `Movies`, `Music`, `Pictures` or `Videos` at the top of
+  home. On macOS, reading them made the system ask for permission to
+  Photos, Documents and the like every time. Add a project there by path.
 - New commands, so projects and workspaces can be managed without
   `plex.explorer`: `:PlexProjectRemove`, `:PlexProjectAddWorkspace[!]`,
   `:PlexProjectRemoveWorkspace` and `:PlexProjectVcs`.
