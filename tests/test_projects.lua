@@ -317,6 +317,50 @@ T['M.add()']['sees projects another server added'] = function()
   eq(names()[5], 'elsewhere')
 end
 
+T['M.pick_add()'] = new_set()
+
+T['M.pick_add()']['lists folders under home that could be projects'] = function()
+  local home = vim.fn.tempname()
+  table.insert(temp_roots, home)
+  for _, dir in ipairs({
+    'Documents/x',
+    'Pictures',
+    '.cache/a',
+    'Library/y',
+    'a/node_modules/z',
+    'a/b/c/d/e',
+    'code/Documents',
+    'code/repo/.git',
+    'code/repo/src',
+    'code/jj/.jj',
+    'code/jj/sub',
+  }) do
+    vim.fn.mkdir(home .. '/' .. dir, 'p')
+  end
+  vim.fn.writefile({}, home .. '/file')
+  child.lua(
+    [[
+    vim.env.HOME = ...
+    _G.projects = require('plex.projects')
+    _G.projects.setup({ store = vim.fn.tempname() })
+    vim.ui.select = function(items) _G.picked = items end
+    _G.projects.pick_add()
+  ]],
+    { home }
+  )
+  eq(child.lua_get('vim.tbl_map(function(i) return i.text end, _G.picked)'), {
+    '~/a',
+    '~/a/b',
+    '~/a/b/c',
+    '~/a/b/c/d',
+    '~/code',
+    '~/code/Documents',
+    '~/code/jj',
+    '~/code/repo',
+  })
+  eq(child.lua_get('_G.picked[1].path'), home .. '/a')
+end
+
 T['M.remove()'] = new_set()
 
 T['M.remove()']['drops the project from the store, not from disk'] = function()

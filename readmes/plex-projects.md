@@ -72,9 +72,8 @@ which is also a git repo, uses jj.
 
 Part of [plex](https://github.com/pfesenmeier/plex.nvim); install that.
 
-Optional: `jj` or `git` for workspaces, `fd` to list folders when adding a
-project, mini.pick for richer pickers, `jjui` or `lazygit` for `J` in the
-explorer.
+Optional: `jj` or `git` for workspaces, mini.pick for richer pickers,
+`jjui` or `lazygit` for `J` in the explorer.
 
 ## Setup
 
