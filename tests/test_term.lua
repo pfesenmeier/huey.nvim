@@ -303,6 +303,134 @@ T['the outer terminal']['hears the next most urgent once a terminal is wiped'] =
   })
 end
 
+-- OSC 9;4 progress bars, as build tools and package managers print them
+
+--- A shell `printf` that sends one OSC 9;4 record.
+--- @param body string e.g. '1;50'
+local progress = function(body) return ([[printf '\033]9;4;%s\033\\']]):format(body) end
+
+T['progress bars'] = new_set()
+
+T['progress bars']['become a status'] = new_set({
+  parametrize = {
+    { '1;0', '○' },
+    { '1;50', '◑' },
+    { '1;100', '◕' },
+    { '1;250', '◕' },
+    { '1', '∿' },
+    { '3', '∿' },
+    { '2;40', '⊘' },
+    { '4;40', '⏸' },
+  },
+}, {
+  test = function(body, shown)
+    start_term(progress(body) .. '; sleep 30')
+    wait_icon(shown)
+  end,
+})
+
+T['progress bars']['paused is blocked with kind paused, and drops progress'] = function()
+  start_term(progress('4;40') .. '; sleep 30')
+  wait_icon('⏸')
+  local s = status()
+  eq({ s.state, s.kind, s.progress }, { 'blocked', 'paused', nil })
+end
+
+T['progress bars']['clear on 0'] = function()
+  start_term(progress('1;50') .. '; read x; ' .. progress('0') .. '; sleep 30')
+  wait_icon('◑')
+  advance()
+  wait_icon(nil)
+end
+
+T['progress bars']['do not make an agent'] = function()
+  start_term(progress('1;50') .. '; sleep 30')
+  wait_icon('◑')
+  eq(is_agent(), false)
+end
+
+T['progress bars']['ignore other OSC 9 sequences'] = function()
+  -- a notification, then an unknown progress state, then a known one
+  start_term(
+    [[printf '\033]9;build done\033\\'; ]]
+      .. progress('7;50')
+      .. '; '
+      .. progress('3')
+      .. '; sleep 30'
+  )
+  wait_icon('∿')
+  eq(status().progress, nil)
+end
+
+T['progress bars']['are ignored once the terminal sends OSC 7501'] = function()
+  start_term(
+    'read x; '
+      .. osc('state=blocked:kind=permission')
+      .. '; '
+      .. progress('1;50')
+      .. '; sleep 30'
+  )
+  -- registered after the module's, so it runs after it, sequence by sequence
+  child.lua([[
+    _G.seen = 0
+    vim.api.nvim_create_autocmd('TermRequest', {
+      callback = function() _G.seen = _G.seen + 1 end,
+    })
+  ]])
+  advance()
+  eq(child.wait_for('_G.seen == 2'), true)
+  eq(icon(), '⏸')
+end
+
+T['progress bars']['hold until OSC 7501 arrives'] = function()
+  start_term(
+    progress('1;50')
+      .. '; read x; '
+      .. osc('state=working')
+      .. '; '
+      .. progress('2')
+      .. '; sleep 30'
+  )
+  wait_icon('◑')
+  advance()
+  wait_icon('∿')
+  eq(is_agent(), true)
+end
+
+T['progress bars']['give way to report_buf'] = function()
+  start_term(progress('1;50') .. '; sleep 30')
+  wait_icon('◑')
+  eq(child.lua_get([[PlexTerm.report_buf(_G.term_buf, { state = 'done' })]]), true)
+  eq(icon(), '●')
+end
+
+T['progress bars']['notify paused and error once each'] = function()
+  child.lua([[
+    _G.notified = {}
+    vim.notify = function(msg) table.insert(_G.notified, msg) end
+  ]])
+  start_term(
+    progress('4;10')
+      .. '; '
+      .. progress('4;20')
+      .. '; read x; '
+      .. progress('2;30')
+      .. '; '
+      .. progress('2;40')
+      .. '; sleep 30'
+  )
+  wait_icon('⏸')
+  advance()
+  wait_icon('⊘')
+  local name = child.lua_get(
+    [[vim.fn.fnamemodify(vim.api.nvim_buf_get_name(_G.term_buf), ':t')]]
+  )
+  eq(
+    child.lua_get('_G.notified'),
+    { name .. ' is paused.', name .. ' has errored.' }
+  )
+end
+
 -- Statuses reported by buffer, e.g. by a task runner
 
 T['ignores reports once the terminal sends OSC 7501 itself'] = function()

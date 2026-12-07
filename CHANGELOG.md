@@ -4,6 +4,11 @@
 
 ### plex.term
 
+- Reads the OSC 9;4 progress bars that build tools and package managers
+  print, as Windows Terminal, Ghostty and WezTerm do, so they show an icon in
+  the tabline: a moon for progress, `∿` while busy with no percentage, `⊘`
+  on error and `⏸` when paused. Such a terminal is no agent, and one that
+  sends OSC 7501 is read from that alone. See `:help PlexTerm-progress`.
 - Documents the Claude Code version needed for agent states: 2.1.326 or
   later.
 - No longer follows OSC 7: a terminal's `cd` doesn't change the window's
