@@ -10,12 +10,15 @@
 ---   and answers the probe programs send before they report. See
 ---   |PlexTerm-protocol|.
 ---
+--- - Reads the OSC 9;4 progress bars other programs print, so a build or
+---   download shows a status too. See |PlexTerm-progress|.
+---
 --- - An icon per terminal for the tabline (|PlexTerm.get_icon()|): `∿`
 ---   working (a moon `○◔◑◕` with progress), `⏸` blocked, `●` done, `⊘` error,
 ---   `·` idle.
 ---
 --- - Notifies when an agent is done, errors, or needs input, with what it is
----   blocked on.
+---   blocked on, and when a progress bar errors or pauses.
 ---
 --- - Tells your terminal emulator the most urgent status of all terminals, as
 ---   OSC 7501 of its own, so its tab can show it. That is the terminals of the
@@ -73,11 +76,36 @@
 --- that does not can be wrapped by a program that reports for it, or report
 --- through |PlexTerm.report_buf()|.
 ---
+--- Once a terminal has sent OSC 7501, the progress bars of
+--- |PlexTerm-progress| it may also print are ignored.
+---
 --- When a terminal's process exits, a `working`, `blocked` or `idle` status
 --- goes, since nothing can be working any more; `done` and `error` stay until
 --- the buffer is wiped. A running terminal that has reported before stays an
 --- agent (|PlexTerm.is_agent()|) after it sends `state=clear`.
 ---@tag PlexTerm-protocol
+
+--- # Progress bars ~
+---
+--- Programs that have nothing to do with agents, such as build tools and
+--- package managers, draw a progress bar in the terminal emulator's tab with
+--- the OSC 9;4 sequence of ConEmu, which Windows Terminal, Ghostty, WezTerm
+--- and others also read: >
+---   ESC ] 9 ; 4 ; st ; pr ESC \
+--- <
+--- It becomes a status:
+--- - `0`        - no status (`clear`).
+--- - `1;pr`     - `working` with `progress` `pr`, 0-100.
+--- - `2`        - `error`.
+--- - `3`        - `working`, with no progress.
+--- - `4`        - `blocked`, with `kind` `paused`.
+---
+--- A program that prints these is not an agent (|PlexTerm.is_agent()|): its
+--- terminal is listed in |plex.explorer| only while it has a status. A
+--- terminal that has sent OSC 7501 ignores them: an agent that does both is
+--- read from OSC 7501 alone. |PlexTerm.report_buf()| still wins over them,
+--- so a task runner's verdict replaces the bar of the job it ran.
+---@tag PlexTerm-progress
 
 local PlexTerm = {}
 local H = {}
@@ -102,7 +130,8 @@ local Status = require('plex.internal.status')
 --- @field status plex.Status? latest status; nil once cleared
 --- @field first_seen integer? when it first reported, kept across clears
 --- @field agent true? it has reported and is still running
---- @field native true? its statuses arrive as OSC 7501, so reports are ignored
+--- @field native true? its statuses arrive as OSC 7501, so reports and
+---   progress bars are ignored
 --- @type table<integer, plex.TermState> bufnr => state
 H.bufs = {}
 
@@ -164,6 +193,33 @@ H.parse_status = function(sequence)
   }
 end
 
+--- OSC 9;4 states, by their number. Error and paused drop the progress: their
+--- icons do not show it, and a bar that still moves would notify each step.
+local progress_states = {
+  ['0'] = { state = 'clear' },
+  ['1'] = { state = 'working', progress = true },
+  ['2'] = { state = 'error' },
+  ['3'] = { state = 'working' },
+  ['4'] = { state = 'blocked', kind = 'paused' },
+}
+
+--- Parses an OSC 9;4 progress sequence. Any other OSC 9, such as a
+--- notification, is not one.
+--- @param sequence string
+--- @return { state: string, kind?: string, progress?: integer }|nil
+H.parse_progress = function(sequence)
+  local st, pr = sequence:match('^\27%]9;4;(%d)(.*)$')
+  local known = progress_states[st]
+  if not known then return nil end
+
+  local progress
+  if known.progress then
+    progress = tonumber(pr:match('^;(%d+)$'))
+    progress = progress and math.min(progress, 100)
+  end
+  return { state = known.state, kind = known.kind, progress = progress }
+end
+
 --- An OSC 7501 record for `status`, or one that clears it when there is none.
 --- @param status plex.Status?
 --- @return string
@@ -213,6 +269,8 @@ H.notify = function(buf, status)
     msg, level = ' is done.', vim.log.levels.INFO
   elseif status.state == 'error' then
     msg, level = ' has errored.', vim.log.levels.ERROR
+  elseif status.state == 'blocked' and status.kind == 'paused' then
+    msg, level = ' is paused.', vim.log.levels.WARN
   elseif status.state == 'blocked' then
     msg = (' needs %s'):format(status.kind or 'input')
     if status.msg then msg = msg .. ': ' .. status.msg end
@@ -278,12 +336,14 @@ PlexTerm.is_agent = function(buf)
 end
 
 --- Stores `parsed` as `buf`'s status and tells the tabline and the outer
---- terminal.
+--- terminal. `agent` marks `buf` as an agent: what reports through OSC 7501
+--- is one, a progress bar is not.
 --- @param buf integer
 --- @param parsed table from H.parse_status
-H.apply = function(buf, parsed)
+--- @param agent boolean
+H.apply = function(buf, parsed, agent)
   local st = H.state(buf)
-  st.agent = true
+  if agent then st.agent = true end
   if parsed.state == 'clear' then
     if not st.status then return end
     st.status = nil
@@ -315,7 +375,7 @@ PlexTerm.report_buf = function(buf, record)
   end
   if H.bufs[buf] and H.bufs[buf].native then return false end
 
-  H.apply(buf, H.from_record(record))
+  H.apply(buf, H.from_record(record), true)
   -- an agent is a running terminal, and this one may already have exited
   if vim.fn.jobwait({ vim.bo[buf].channel }, 0)[1] ~= -1 then
     H.bufs[buf].agent = nil
@@ -342,11 +402,20 @@ H.create_autocmds = function()
 
   vim.api.nvim_create_autocmd({ 'TermRequest' }, {
     group = gr,
-    desc = 'Track agent status from OSC 7501',
+    desc = 'Track agent status from OSC 7501, and progress from OSC 9;4',
     callback = function(ev)
       local buf = ev.buf
-      local parsed = H.parse_status(ev.data.sequence)
-      if not buf or not parsed then return end
+      if not buf then return end
+      local sequence = ev.data.sequence
+
+      local progress = H.parse_progress(sequence)
+      if progress then
+        if not H.state(buf).native then H.apply(buf, progress, false) end
+        return
+      end
+
+      local parsed = H.parse_status(sequence)
+      if not parsed then return end
 
       if parsed.probe then
         local chan = vim.bo[buf].channel
@@ -358,7 +427,7 @@ H.create_autocmds = function()
       if parsed.id then return end
 
       H.state(buf).native = true
-      H.apply(buf, parsed)
+      H.apply(buf, parsed, true)
     end,
   })
 

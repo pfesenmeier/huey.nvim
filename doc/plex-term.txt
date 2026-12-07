@@ -11,12 +11,15 @@ Features:
   and answers the probe programs send before they report. See
   |PlexTerm-protocol|.
 
+- Reads the OSC 9;4 progress bars other programs print, so a build or
+  download shows a status too. See |PlexTerm-progress|.
+
 - An icon per terminal for the tabline (|PlexTerm.get_icon()|): `∿`
   working (a moon `○◔◑◕` with progress), `⏸` blocked, `●` done, `⊘` error,
   `·` idle.
 
 - Notifies when an agent is done, errors, or needs input, with what it is
-  blocked on.
+  blocked on, and when a progress bar errors or pauses.
 
 - Tells your terminal emulator the most urgent status of all terminals, as
   OSC 7501 of its own, so its tab can show it. That is the terminals of the
@@ -75,10 +78,36 @@ notifications and listing in |plex.projects| and |plex.explorer|. An agent
 that does not can be wrapped by a program that reports for it, or report
 through |PlexTerm.report_buf()|.
 
+Once a terminal has sent OSC 7501, the progress bars of
+|PlexTerm-progress| it may also print are ignored.
+
 When a terminal's process exits, a `working`, `blocked` or `idle` status
 goes, since nothing can be working any more; `done` and `error` stay until
 the buffer is wiped. A running terminal that has reported before stays an
 agent (|PlexTerm.is_agent()|) after it sends `state=clear`.
+
+------------------------------------------------------------------------------
+                                                             *PlexTerm-progress*
+# Progress bars ~
+
+Programs that have nothing to do with agents, such as build tools and
+package managers, draw a progress bar in the terminal emulator's tab with
+the OSC 9;4 sequence of ConEmu, which Windows Terminal, Ghostty, WezTerm
+and others also read: >
+  ESC ] 9 ; 4 ; st ; pr ESC \
+<
+It becomes a status:
+- `0`        - no status (`clear`).
+- `1;pr`     - `working` with `progress` `pr`, 0-100.
+- `2`        - `error`.
+- `3`        - `working`, with no progress.
+- `4`        - `blocked`, with `kind` `paused`.
+
+A program that prints these is not an agent (|PlexTerm.is_agent()|): its
+terminal is listed in |plex.explorer| only while it has a status. A
+terminal that has sent OSC 7501 ignores them: an agent that does both is
+read from OSC 7501 alone. |PlexTerm.report_buf()| still wins over them,
+so a task runner's verdict replaces the bar of the job it ran.
 
 ------------------------------------------------------------------------------
 Class ~
