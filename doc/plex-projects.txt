@@ -47,8 +47,6 @@ Needs no other plex module and no other plugin.
 - `jj` or `git` for workspaces. A jj repo uses jj workspaces, any other
   git repo git worktrees. In a folder in neither, a project has only its
   `default` workspace.
-- `fd` for the folder list of |PlexProjects.pick_add()|. Without it and
-  'mini.pick', it asks for a path.
 
 # Setup ~
 
@@ -68,12 +66,12 @@ Set it up early (not lazily) when a start screen lists projects: >lua
 # Commands ~
 
 - `:PlexProjectAdd [dir]` - add `dir` as a project named after its folder,
-  or pick a folder under home (`fd`, up to 4 levels deep, skipping hidden
-  folders, `Library`, `node_modules`, anything gitignored and the personal
-  folders at the top of home: `Desktop`, `Documents`, `Downloads`,
-  `Movies`, `Music`, `Pictures` and `Videos`). A project in one of those
-  can still be added by path. A name already in use gets its parent
-  folder prefixed (`work-api`).
+  or pick a folder under home (up to 4 levels deep, skipping hidden
+  folders, `Library`, `node_modules`, folders inside a jj or git repo and
+  the personal folders at the top of home: `Desktop`, `Documents`,
+  `Downloads`, `Movies`, `Music`, `Pictures` and `Videos`). A project in
+  one of those can still be added by path. A name already in use gets its
+  parent folder prefixed (`work-api`).
 - `:PlexProjectConnect <label>` - move the UI to that workspace, starting
   its server if needed.
 - `:PlexProjectStop[!] <label>` - stop that workspace's server, or every
@@ -396,10 +394,12 @@ Picks a workspace of any project and moves the UI to it.
 ------------------------------------------------------------------------------
                                                        *PlexProjects.pick_add()*
                            `PlexProjects.pick_add`()
-Picks a folder under home and adds it as a project. Hidden folders,
-Library, anything gitignored and the personal folders at the top of home
-(`Documents`, `Pictures`, ...) are left out; on macOS reading those asks
-for permission. |PlexProjects.add()| takes any folder.
+Picks a folder under home and adds it as a project. The list goes 4
+levels deep and leaves out hidden folders, `Library`, `node_modules`,
+anything inside a jj or git repo (the repo itself is listed) and the
+personal folders at the top of home (`Documents`, `Pictures`, ...), as
+on macOS reading those asks for permission. |PlexProjects.add()| takes
+any folder.
 
 ------------------------------------------------------------------------------
                                                   *PlexProjects.starter_items()*

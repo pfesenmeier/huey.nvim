@@ -87,7 +87,6 @@ Optional tools:
 - `jj` or `git` for workspaces. A folder in neither has only its own.
 - [mini.pick](https://github.com/nvim-mini/mini.pick) for the pickers;
   `vim.ui.select()` otherwise.
-- `fd` to list folders when adding a project; otherwise you type a path.
 - `jjui` or `lazygit` for `J` in the explorer.
 
 ## Agent skills

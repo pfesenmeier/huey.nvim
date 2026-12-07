@@ -33,6 +33,9 @@
 
 ### plex.projects
 
+- `:PlexProjectAdd` with no folder lists folders itself, so `fd` is no
+  longer needed. The list now stops at a jj or git repo rather than going
+  into it, where `fd` went in and skipped only what was gitignored.
 - `:PlexProjectAdd` with no folder no longer lists `Desktop`, `Documents`,
   `Downloads`, `Movies`, `Music`, `Pictures` or `Videos` at the top of
   home. On macOS, reading them made the system ask for permission to

@@ -46,8 +46,6 @@
 --- - `jj` or `git` for workspaces. A jj repo uses jj workspaces, any other
 ---   git repo git worktrees. In a folder in neither, a project has only its
 ---   `default` workspace.
---- - `fd` for the folder list of |PlexProjects.pick_add()|. Without it and
----   'mini.pick', it asks for a path.
 ---
 --- # Setup ~
 ---
@@ -67,12 +65,12 @@
 --- # Commands ~
 ---
 --- - `:PlexProjectAdd [dir]` - add `dir` as a project named after its folder,
----   or pick a folder under home (`fd`, up to 4 levels deep, skipping hidden
----   folders, `Library`, `node_modules`, anything gitignored and the personal
----   folders at the top of home: `Desktop`, `Documents`, `Downloads`,
----   `Movies`, `Music`, `Pictures` and `Videos`). A project in one of those
----   can still be added by path. A name already in use gets its parent
----   folder prefixed (`work-api`).
+---   or pick a folder under home (up to 4 levels deep, skipping hidden
+---   folders, `Library`, `node_modules`, folders inside a jj or git repo and
+---   the personal folders at the top of home: `Desktop`, `Documents`,
+---   `Downloads`, `Movies`, `Music`, `Pictures` and `Videos`). A project in
+---   one of those can still be added by path. A name already in use gets its
+---   parent folder prefixed (`work-api`).
 --- - `:PlexProjectConnect <label>` - move the UI to that workspace, starting
 ---   its server if needed.
 --- - `:PlexProjectStop[!] <label>` - stop that workspace's server, or every
@@ -647,35 +645,22 @@ PlexProjects.pick = function()
   MiniPick.start({ source = { name = 'Workspaces', items = items, choose = choose } })
 end
 
---- Picks a folder under home and adds it as a project. Hidden folders,
---- Library, anything gitignored and the personal folders at the top of home
---- (`Documents`, `Pictures`, ...) are left out; on macOS reading those asks
---- for permission. |PlexProjects.add()| takes any folder.
+--- Picks a folder under home and adds it as a project. The list goes 4
+--- levels deep and leaves out hidden folders, `Library`, `node_modules`,
+--- anything inside a jj or git repo (the repo itself is listed) and the
+--- personal folders at the top of home (`Documents`, `Pictures`, ...), as
+--- on macOS reading those asks for permission. |PlexProjects.add()| takes
+--- any folder.
 PlexProjects.pick_add = function()
   local home = vim.uv.os_homedir()
+  local items = H.home_folders(home)
   local choose = function(item)
     if item then vim.schedule(function() PlexProjects.add(item.path) end) end
   end
-
-  if H.has_pick() then
-    local source = { name = 'Add project', cwd = home, choose = choose }
-    return MiniPick.builtin.cli(
-      { command = H.fd_cmd, postprocess = H.fd_items, spawn_opts = { cwd = home } },
-      { source = source }
-    )
-  end
-  if vim.fn.executable('fd') == 0 then
-    -- no folder list to pick from: ask for one
-    local input =
-      { prompt = 'Add project: ', completion = 'dir', default = home .. '/' }
-    return vim.ui.input(input, function(dir)
-      if dir and dir ~= '' then PlexProjects.add(dir) end
-    end)
-  end
-  vim.system(H.fd_cmd, { cwd = home, text = true }, function(out)
-    local items = H.fd_items(vim.split(out.stdout or '', '\n'))
-    vim.schedule(function() H.ui_select(items, 'Add project', choose) end)
-  end)
+  if not H.has_pick() then return H.ui_select(items, 'Add project', choose) end
+  MiniPick.start({
+    source = { name = 'Add project', cwd = home, items = items, choose = choose },
+  })
 end
 
 --- Items for 'mini.starter', one per project in the `Projects` section,
@@ -698,23 +683,24 @@ H.default_config = vim.deepcopy(PlexProjects.config)
 -- The store as last read, see `H.load_store()`
 H.store_cache = {}
 
--- Folders under home that could be projects, as |PlexProjects.pick_add()|
--- lists them. The personal folders at the top of home are skipped: projects
--- rarely live there, and on macOS reading them asks for permission (Photos,
--- Documents, ...) every time. A leading `/` matches only at the top of home.
-H.fd_cmd = {
-  'fd',
-  '--type=directory',
-  '--max-depth=4',
-  '--exclude=Library',
-  '--exclude=node_modules',
-  '--exclude=/Desktop',
-  '--exclude=/Documents',
-  '--exclude=/Downloads',
-  '--exclude=/Movies',
-  '--exclude=/Music',
-  '--exclude=/Pictures',
-  '--exclude=/Videos',
+-- How deep |PlexProjects.pick_add()| looks for folders under home
+H.home_depth = 4
+
+-- Folders anywhere under home that |PlexProjects.pick_add()| neither lists
+-- nor enters
+H.home_skip = { Library = true, node_modules = true }
+
+-- Folders at the top of home that |PlexProjects.pick_add()| neither lists
+-- nor enters: projects rarely live there, and on macOS reading them asks for
+-- permission (Photos, Documents, ...) every time
+H.home_skip_top = {
+  Desktop = true,
+  Documents = true,
+  Downloads = true,
+  Movies = true,
+  Music = true,
+  Pictures = true,
+  Videos = true,
 }
 
 -- Lua run inside a server. Each gets its arguments as `...`.
@@ -1093,15 +1079,30 @@ H.ui_select = function(items, prompt, choose)
   end)
 end
 
-H.fd_items = function(lines)
-  local home = vim.uv.os_homedir()
+-- Folders under `home` that could be projects, as picker items. A jj or git
+-- repo is listed but not entered: its own folders are rarely projects, and
+-- its build output would crowd the list.
+H.home_folders = function(home)
   local items = {}
-  for _, l in ipairs(lines) do
-    if l ~= '' then
-      local rel = l:gsub('/$', '')
-      items[#items + 1] = { text = '~/' .. rel, path = vim.fs.joinpath(home, rel) }
+  local walk
+  walk = function(rel, depth)
+    local dir = rel == '' and home or vim.fs.joinpath(home, rel)
+    for name, kind in vim.fs.dir(dir) do
+      local skip = kind ~= 'directory'
+        or name:sub(1, 1) == '.'
+        or H.home_skip[name]
+        or (rel == '' and H.home_skip_top[name])
+      if not skip then
+        local sub = rel == '' and name or (rel .. '/' .. name)
+        local path = vim.fs.joinpath(home, sub)
+        items[#items + 1] = { text = '~/' .. sub, path = path }
+        local repo = vim.uv.fs_stat(path .. '/.git') or vim.uv.fs_stat(path .. '/.jj')
+        if depth < H.home_depth and not repo then walk(sub, depth + 1) end
+      end
     end
   end
+  walk('', 1)
+  table.sort(items, function(a, b) return a.text < b.text end)
   return items
 end
 

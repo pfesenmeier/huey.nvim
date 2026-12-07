@@ -56,7 +56,6 @@
 ---   |vim.ui.select()| otherwise.
 --- - `jj` or `git` - workspaces. Without either a project is only its
 ---   `default` workspace.
---- - `fd` - the folder list of |PlexProjects.pick_add()|.
 --- - `jjui` or `lazygit` - `J` in the explorer.
 ---@tag plex-modules
 ---@toc_entry Modules and dependencies
