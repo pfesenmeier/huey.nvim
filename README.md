@@ -4,7 +4,8 @@ Run coding agents side by side, each in its own workspace (a jj workspace
 or git worktree), and see what all of them are doing from one Neovim.
 
 > [!IMPORTANT]
-> Needs Neovim 0.12 or later. Not supported on Windows.
+> Needs Neovim 0.12 or later. Not supported on Windows. Agent states from
+> Claude Code need Claude Code 2.1.326 or later.
 
 ## Quick start
 
@@ -64,7 +65,8 @@ alone.
 Claude Code by default. Any other agent works, one kind at a time: set
 `agent_cmd` (see [plex.agents](readmes/plex-agents.md#agents)). An agent
 shows its state when it reports it through the
-[agent status protocol](readmes/plex-term.md#protocol), as Claude Code does.
+[agent status protocol](readmes/plex-term.md#protocol), as Claude Code does
+from 2.1.326.
 
 ## Setup
 

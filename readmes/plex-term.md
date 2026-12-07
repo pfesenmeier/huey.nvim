@@ -42,6 +42,8 @@ ESC ] 7501 ; key=value:key=value ESC \
 | `app` | who reports, e.g. `claude-code` |
 | `id` | a sub-record, ignored |
 
+Claude Code speaks it; plex needs Claude Code 2.1.326 or later.
+
 Any agent that speaks this protocol gets the same icons, notifications and
 listing in plex.projects and plex.explorer; nothing is specific to Claude
 Code. One that doesn't can be wrapped by a program that reports for it, or
