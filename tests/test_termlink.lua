@@ -71,6 +71,12 @@ for _, case in ipairs(uri_cases) do
   T['H.uri_to_target()'][case[1]] = function() eq(H.uri_to_target(case[2]), case[3]) end
 end
 
+-- `ls --hyperlink`, `eza --hyperlink` and `rg` name this host in the URI
+T['H.uri_to_target()']['this host authority'] = function()
+  local uri = 'file://' .. vim.uv.os_gethostname() .. '/a/b.lua#3'
+  eq(H.uri_to_target(uri), { path = '/a/b.lua', lnum = 3 })
+end
+
 T['H.cell_to_byte()'] = new_set()
 
 --stylua: ignore

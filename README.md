@@ -3,6 +3,8 @@
 Run coding agents side by side, each in its own workspace (a jj workspace
 or git worktree), and see what all of them are doing from one Neovim.
 
+![The explorer: projects, then a project's workspaces, then the agents in one, then every agent at once](https://raw.githubusercontent.com/pfesenmeier/plex.nvim/assets/explorer.gif)
+
 > [!WARNING]
 > Under active development: expect breaking changes. A stable version will
 > be published sometime after the Neovim 0.13 release.
@@ -41,6 +43,8 @@ or git worktree), and see what all of them are doing from one Neovim.
 5. Watch it work. Each agent shows its state (`∿` working, `⏸` waiting for
    you, `●` done) in the explorer, and you get a notification when it needs
    you. `<CR>` on an agent takes you to its terminal.
+
+   ![Adding a line to the workspaces pane and pressing = creates the workspace and starts an agent there](https://raw.githubusercontent.com/pfesenmeier/plex.nvim/assets/create.gif)
 
 Each workspace runs in its own Neovim in the background, and your UI moves
 between them with the built-in `:connect`, so every workspace keeps its own

@@ -27,6 +27,9 @@
 
 ### plex.termlink
 
+- Opens the links of `ls --hyperlink`, `eza --hyperlink` and `rg`, whose
+  `file://` URIs name this machine's hostname. It took them for another
+  host's files and handed them to `vim.ui.open()`.
 - Output whose first line arrives in pieces, as a macOS pty may deliver it,
   no longer counts as a repaint. It did, and from then on links sharing a
   URI were merged: rg's file heading lost its link to the match line below.

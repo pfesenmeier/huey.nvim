@@ -207,8 +207,9 @@ H.uri_to_target = function(uri)
   if not path then return nil end
 
   -- A file:// URI naming another host is not ours to open; let the URL handler
-  -- decide what to do with it.
-  if authority ~= '' and authority:lower() ~= 'localhost' then
+  -- decide what to do with it. `ls`, `eza` and `rg` name this one.
+  local host, this_host = authority:lower(), vim.uv.os_gethostname():lower()
+  if host ~= '' and host ~= 'localhost' and host ~= this_host then
     return { url = uri }
   end
 
