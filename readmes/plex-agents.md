@@ -22,7 +22,7 @@ page for installation, dependencies and common design principles.
 
 [plex.explorer](plex-explorer.md) is built on this.
 
-![PlexAgents.add() starts two agents in the background; their states show in the tabline](media/term.gif)
+![PlexAgents.add() starts two agents in the background; their states show in the tabline](https://raw.githubusercontent.com/pfesenmeier/plex.nvim/assets/term.gif)
 
 ## Servers
 

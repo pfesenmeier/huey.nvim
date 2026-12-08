@@ -1,13 +1,20 @@
 # Demo recordings
 
-Records the GIFs in [readmes/media](../../readmes/media) from a scripted
-Neovim session, so they can be made again when the UI changes.
+Records the GIFs in the READMEs from a scripted Neovim session, so they can
+be made again when the UI changes. They live on the
+[`assets`](https://github.com/pfesenmeier/plex.nvim/tree/assets) branch, not
+here, so installing the plugin doesn't download them; the READMEs link to
+them there.
 
 ```sh
 make deps                                         # mini.nvim, for the demo config
 npm install --prefix scripts/demo @xterm/headless # and Playwright with Chromium
-scripts/demo/record.sh                            # or: record.sh explorer term
+git worktree add ../plex-assets assets            # where the GIFs go
+PLEX_DEMO_OUT=../plex-assets scripts/demo/record.sh   # or: ... record.sh explorer term
 ```
+
+Then commit and push in `../plex-assets`. Without `$PLEX_DEMO_OUT` the GIFs
+go to `$PLEX_DEMO_DIR-out`.
 
 Needs Neovim 0.12, git, Python 3, Node, Playwright with Chromium, and ffmpeg.
 Everything runs under `$PLEX_DEMO_DIR` (default `$TMPDIR/plex-demo`) with its

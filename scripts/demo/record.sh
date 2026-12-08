@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Records the GIFs in readmes/media. See scripts/demo/README.md.
+# Records the README GIFs into $PLEX_DEMO_OUT. See scripts/demo/README.md.
 # usage: scripts/demo/record.sh [scene ...]   (default: every scene)
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 export PLEX_REPO=$(cd "$here/../.." && pwd)
 export D=${PLEX_DEMO_DIR:-${TMPDIR:-/tmp}/plex-demo}
-out=$PLEX_REPO/readmes/media; mkdir -p "$out"
+out=$(mkdir -p "${PLEX_DEMO_OUT:-$D-out}" && cd "${PLEX_DEMO_OUT:-$D-out}" && pwd)
 scenes=("$@"); [ ${#scenes[@]} -gt 0 ] || scenes=(explorer create term termlink)
 
 # Everything nvim and git touch lives under $D, away from your own config

@@ -28,7 +28,7 @@ Links come from the exact range each OSC 8 pair brackets, never from
 guessing at screen text. Claude Code shows a shortened path but links the
 absolute one, which scraping the screen could not recover.
 
-![gf on a link that ls --hyperlink printed opens the file; <C-o> goes back](media/termlink.gif)
+![gf on a link that ls --hyperlink printed opens the file; <C-o> goes back](https://raw.githubusercontent.com/pfesenmeier/plex.nvim/assets/termlink.gif)
 
 ## Installation
 
